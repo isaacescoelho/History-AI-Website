@@ -91,3 +91,4 @@ npm run build
 
 Facts were checked in December 2026. For example, Equatorial Guinea's capital is Ciudad de la Paz (moved from Malabo in January 2026), Jakarta is still Indonesia's capital, and Vietnam's regions follow its 2025 reorganisation into 34 provinces and cities.
 # History-Ai-Website
+# History-Study-AI-Website
