@@ -1,0 +1,5 @@
+node_modules/
+tools/simp*.json
+tools/map_recs.json
+tools/preview*
+.DS_Store
