@@ -26,6 +26,7 @@ const cont = c => c.region === 'Americas' ? (c.subregion === 'South America' ? '
 const byCca3 = Object.fromEntries(wc.map(c => [c.cca3, c.cca2]));
 const keepSet = new Set(keep.map(c => c.cca2));
 
+const PL = fs.existsSync('places.json') ? JSON.parse(fs.readFileSync('places.json', 'utf8')) : { places: {} };
 const recs = keep.map(c => {
   const k = C[c.cca2] || {};
   const name = k.n || c.name.common;
@@ -46,6 +47,13 @@ const recs = keep.map(c => {
   if (k.c) r.cities = k.c.split('|');
   if (k.r) { r.rt = k.rt || 'region'; r.r = k.r; }
   r.q = k.q || [];
+  const pl = PL.places[c.cca2];
+  if (pl) {
+    if (pl.cap) r.cll = pl.cap;
+    if (r.big && pl.ct[r.big]) r.bigl = pl.ct[r.big];
+    if (r.cities) r.ctl = r.cities.map(n => pl.ct[n] || null);
+    if (pl.pop) r.pop = pl.pop;
+  }
   return r;
 }).sort((a, b) => a.n.localeCompare(b.n));
 
@@ -66,8 +74,21 @@ for (const r of recs) {
 console.log('problems', problems);
 
 const lines = a => '[\n' + a.map(x => JSON.stringify(x)).join(',\n') + '\n]\n';
-fs.writeFileSync('../countries.json', lines(recs));
+fs.writeFileSync('../site/countries.json', lines(recs));
 const m = JSON.parse(fs.readFileSync('map_recs.json'));
-fs.writeFileSync('../map.json', lines([{ W: m.W, H: m.H, other: m.other }, ...m.recs]));
-console.log('countries', recs.length, 'bytes', fs.statSync('../countries.json').size, 'map bytes', fs.statSync('../map.json').size);
+// main-landmass box = box of the largest drawn piece (robust to pieces split at the date line)
+for (const r of m.recs) {
+  if (!r.d) continue;
+  let best = null, bestA = -1;
+  for (const sub of r.d.split('M').filter(Boolean)) {
+    const pts = sub.replace(/Z/g, '').split('L').map(t => t.split(',').map(Number)).filter(p => p.length === 2 && !isNaN(p[0]));
+    if (pts.length < 3) continue;
+    let a = 0; for (let i = 0; i < pts.length; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length]; a += x1 * y2 - x2 * y1; }
+    a = Math.abs(a / 2);
+    if (a > bestA) { bestA = a; best = pts; }
+  }
+  if (best) { const xs = best.map(p => p[0]), ys = best.map(p => p[1]); r.mb = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+}
+fs.writeFileSync('../site/map.json', lines([{ W: m.W, H: m.H, pj: PL.pj, other: m.other }, ...m.recs]));
+console.log('countries', recs.length, 'bytes', fs.statSync('../site/countries.json').size, 'map bytes', fs.statSync('../site/map.json').size);
 const byCont = {}; for (const r of recs) byCont[r.cont] = (byCont[r.cont] || 0) + 1; console.log(byCont);

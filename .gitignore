@@ -1,5 +1,9 @@
 node_modules/
-tools/simp*.json
-tools/map_recs.json
-tools/preview*
+build/simp*.json
+build/map_recs.json
+build/preview*
 .DS_Store
+*.swp
+site/test.html
+test/__pycache__/
+test/*.png

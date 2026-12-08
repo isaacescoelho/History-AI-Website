@@ -1,0 +1,72 @@
+<style>
+.topbtns{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;justify-content:flex-end;flex:none}
+.roombar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px 10px 16px;margin-top:12px;background:var(--hi);font-weight:800}
+.roombar b{font-family:var(--fd);font-size:20px;letter-spacing:.06em}
+.lobwrap{display:grid;gap:18px;padding:22px 0 40px}
+.lob-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center;padding:24px}
+.lob-code{text-align:center;background:var(--sea);color:var(--pagefg);border:3px solid var(--bd);border-radius:16px;padding:18px 12px 16px;display:grid;gap:8px;justify-items:center}
+.lob-code span{font:800 15px/1 var(--fb);color:var(--pagemut)}
+.lob-code .code{font:700 clamp(54px,9vw,96px)/1 var(--fd);letter-spacing:.08em;text-shadow:0 4px 0 var(--bd);font-variant-numeric:tabular-nums}
+.lob-how h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:8px}
+.lob-how ol{margin:0 0 14px;padding-left:22px;font-size:17px;line-height:1.6}
+.lob-how p{font-size:17px;margin:0 0 14px}
+.lob-game{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--wash);border:2px solid var(--line);flex-wrap:wrap}
+.lob-game svg{width:44px;height:44px;flex:none}
+.lob-game div{flex:1;min-width:180px;display:grid}
+.lob-game b{font:700 20px/1.2 var(--fd)}
+.lob-game span{font-size:14px;color:var(--mut)}
+.lob-players{padding:18px}
+.lob-players h3{font-size:22px;margin-bottom:12px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.pgrid .pl{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--wash);border:2px solid transparent;font-weight:800}
+.pgrid .pl.new{animation:pop .3s ease-out}
+.pgrid .pl.me{border-color:var(--ink);background:var(--hi)}
+.pgrid .pl svg{width:24px;height:32px;flex:none}
+.pgrid .pl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgrid em{font-style:normal;font-size:12px;color:var(--sea2);flex:none}
+.kick{width:30px;height:30px;border-radius:8px;border:2px solid var(--bd);background:var(--paper);font:800 16px/1 var(--fb);cursor:pointer}
+.lob-actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap}
+.lob-actions .btn.primary{min-width:170px;font-size:20px}
+.lob-wait{margin:-6px 0 0;text-align:right;color:var(--pagemut);font-size:14px}
+.tog{display:inline-flex;align-items:center;gap:8px;font:800 16px/1 var(--fb);color:var(--pagefg);cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--sun)}
+.jform{display:grid;gap:12px}
+.jform label{display:grid;gap:6px;font:700 16px/1 var(--fd)}
+.jform input{min-height:48px;padding:8px 12px;border:2px solid var(--bd);border-radius:12px;font:800 18px var(--fb);background:var(--wash)}
+.jform .codein{font:700 34px/1 var(--fd);letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.jmsg{min-height:20px;margin:0;font-weight:800;color:var(--bad)}
+.hv{padding:20px}
+.hv h2{font-size:30px;margin-bottom:14px}
+.lb.big .row{grid-template-columns:44px 30px minmax(0,1fr) auto;padding:10px 14px}
+.lb.big .rk,.lb.big .v{font-size:24px}
+.lb.big .nm{font-size:20px}
+.lb.big svg{width:26px;height:34px}
+#hvActions{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+#hvActions:empty{display:none}
+#hvPodium:empty{display:none}
+#hvPodium{max-width:560px;margin:0 auto 18px}
+.brow{grid-template-columns:30px minmax(0,1fr) auto!important}
+.brow small{display:block;font:700 12px/1.3 var(--fb);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .v{text-align:right}
+.lbmore,.lanemore{margin:6px 0 0;text-align:center;font:800 13px/1.2 var(--fb);color:var(--mut)}
+.minilb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.minilb span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px 5px 8px;border-radius:999px;background:var(--wash);border:2px solid transparent;font:800 14px/1 var(--fb);white-space:nowrap}
+.minilb span.me{background:var(--hi);border-color:var(--ink)}
+.minilb b{font-family:var(--fd);color:var(--mut)}
+.minilb i{font-style:normal;color:var(--mut)}
+.minilb svg{width:14px;height:19px}
+.minilb .more{color:var(--mut)}
+.codechip{font:700 16px/1 var(--fd);padding:6px 10px;border-radius:10px;background:var(--sea);color:var(--pagefg);letter-spacing:.06em}
+@media (max-width:560px){.topbtns{width:100%;flex-wrap:nowrap;justify-content:flex-start}.topbtns .btn{padding-left:12px;padding-right:12px;font-size:15px}.topbtns .me-chip{margin-left:auto;min-width:0}.me-chip span{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media (max-width:370px){.topbtns{flex-wrap:wrap}}
+@media (max-width:760px){.lob-hero{grid-template-columns:1fr}.lob-actions{justify-content:stretch}.lob-actions .btn{flex:1}.lob-wait{text-align:center}}
+</style>
+<main id="lobby" class="wrap" hidden><div class="lobwrap" id="lobBody"></div></main>
+<main id="hostview" class="wrap" hidden>
+ <div class="hud panel">
+  <div class="hud-l"><svg id="hvIcon"><use href="#i-chest"/></svg><h2 id="hvMode">Game</h2></div>
+  <div class="hud-m"><span class="codechip" id="hvCode"></span><div class="timer" id="hvTimer" hidden>0:00</div></div>
+  <div class="hud-r"><button class="btn small" type="button" id="hvEnd">End game</button></div>
+ </div>
+ <section class="hv panel"><h2 id="hvTitle">Live leaderboard</h2><div id="hvPodium"></div><div id="hvList"></div><div class="feed" id="hvFeed"></div><div id="hvActions"></div></section>
+</main>

@@ -8,6 +8,6 @@ for(const c of keep){
   if(!fs.existsSync(src)){missing.push(code);continue;}
   const svg=fs.readFileSync(src,'utf8');
   const r=optimize(svg,{multipass:true,floatPrecision:2,plugins:['preset-default']});
-  fs.writeFileSync(path.join('../flags',code+'.svg'),r.data); total+=r.data.length;
+  fs.writeFileSync(path.join('../site/flags',code+'.svg'),r.data); total+=r.data.length;
 }
 console.log('flags',keep.length-missing.length,'missing',missing,'total KB',Math.round(total/1024));

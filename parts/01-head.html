@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Arena</title>
+<meta name="claude:search" content="A geography quiz game where you pick countries on a clickable world map and get quizzed on their capitals, big cities, regions, flags, map locations and each country's own trivia. Questions feed into Blooket-style game modes: Classic, Gold Rush chests, Racing, Fishing, Castle Defense, a Showdown bracket and Empire Builder, played against computer bots or with friends who join using a game code. Leaderboards show live standings and top scores. Bright ocean-blue atlas look with chunky colourful answer tiles.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27%234aa3ff%27 stroke=%27%23172033%27 stroke-width=%273%27/%3E%3Cpath d=%27M9 11c3 0 4 2 3 4l2 3-1 3-3 1-3-3 1-4zM19 9l4-1 3 3-1 3-3 1v3l2 3-2 3-3-2-1-4-2-3z%27 fill=%27%238fe39f%27 stroke=%27%23172033%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright classroom game show about the whole world
+   IDEA a school atlas come alive: ocean-blue sea, political-map pastel lands, panels like map insets with inked borders
+   PICTURE the clickable world map while setting up; in play, each mode's stage (chests, race track, pond, castle lane, duel, empire)
+   COLOUR sea #1462bd ground, white panels, ink var(--ink); answer pastels yellow/pink/green/lilac; sun #ffd23f accent
+   TYPE Fredoka for display, Nunito for text
+   LAYOUT laptop: map two-thirds beside the country list, then question types and game modes, sticky play bar; phone: stacked */
+:root{color-scheme:light;--sea:#1462bd;--sea2:#0e4f9c;--bgimg:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);--bgsize:56px 56px;--pagefg:#fff;--pagemut:#dbe9ff;--ink:#172033;--bd:#172033;--mut:#56627b;--line:#d8dfeb;--paper:#fff;--wash:#f3f6fb;--hi:#fff8dc;--hi2:#fff3c4;--a:#ffc94a;--b:#ff8fa3;--c:#72d58f;--d:#b39dff;--ansfg:#172033;--sun:#ffd23f;--ok:#14a352;--bad:#e2444a;--okbg:#e3f8ea;--badbg:#ffe7e8;--overbg:rgba(255,255,255,.86);--land:#e8eddc;--land2:#c9d3c0;--water:#3b86d8;--sel:#ffc94a;--edge:#34465f;--barbg:linear-gradient(transparent,rgba(9,40,84,.65) 30%);--r:18px;--fd:"Fredoka","Baloo 2","Trebuchet MS",system-ui,sans-serif;--fb:"Nunito","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--sea);background-image:var(--bgimg);background-size:var(--bgsize);background-attachment:fixed;color:var(--pagefg);font:600 16px/1.5 var(--fb);overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:var(--fd);line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+img{max-width:100%}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+.panel{background:var(--paper);color:var(--ink);border:3px solid var(--bd);border-radius:var(--r);box-shadow:0 6px 0 var(--bd)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;font:600 17px/1 var(--fd);border:3px solid var(--bd);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--bd);cursor:pointer;white-space:nowrap;transition:transform .08s,box-shadow .08s}
+.btn:hover{filter:brightness(1.04)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--bd)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 4px 0 var(--bd)}
+.btn.primary{background:var(--sun)}
+.btn.go{background:var(--c)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:15px;border-radius:11px;box-shadow:0 3px 0 var(--bd)}
+:focus-visible{outline:3px solid var(--paper);outline-offset:3px;box-shadow:0 0 0 6px var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border:2px solid var(--bd);border-radius:999px;background:var(--paper);color:var(--ink);font:800 14px/1 var(--fb);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:6px 14px;border:2px solid var(--bd);border-radius:10px;background:var(--paper);font:800 15px/1 var(--fb);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sun)}
+.flag{display:inline-block;width:28px;aspect-ratio:4/3;border-radius:4px;border:1.5px solid rgba(23,32,51,.35);object-fit:cover;background:#ddd;flex:none}
+.muted{color:var(--mut)}
+.toasts{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:grid;gap:8px;width:min(440px,calc(100vw - 24px));pointer-events:none}
+.toast{padding:10px 14px;font:800 15px/1.3 var(--fb);animation:pop .25s ease-out}
+.toast.good{background:#e3f8ea}.toast.badt{background:#ffe7e8}
+@keyframes pop{from{transform:translateY(-8px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,20,40,.55);display:grid;place-items:center;padding:16px}
+.sheet{width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px}
+.sheet h2{font-size:28px;margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>

@@ -1,0 +1,49 @@
+<style>
+.res{padding:18px 0 40px;display:grid;gap:18px}
+.res-hero{padding:22px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+.res-hero h2{font-size:clamp(30px,4.4vw,46px)}
+.res-hero p{margin:8px 0 0;font-size:17px;color:var(--mut)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;text-align:center}
+.podium .pl{display:flex;flex-direction:column;align-items:center;gap:4px}
+.podium .pl svg{width:34px;height:46px}
+.podium .pl .nm{font:800 14px/1.2 var(--fb);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium .blk{width:100%;border:3px solid var(--bd);border-radius:12px 12px 0 0;display:grid;place-items:center;font:700 26px/1 var(--fd)}
+.podium .p1 .blk{height:110px;background:var(--sun)}.podium .p2 .blk{height:80px;background:#dfe6f3}.podium .p3 .blk{height:60px;background:#f2c39b}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{padding:14px 16px}
+.tile b{display:block;font:700 clamp(24px,3vw,36px)/1.05 var(--fd);overflow-wrap:anywhere}
+.tile span{font-size:14px;color:var(--mut)}
+.res-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.res-box{padding:18px}
+.res-box h3{font-size:22px;margin-bottom:12px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-weight:800}
+.bar .t{height:16px;border-radius:99px;background:var(--wash);border:2px solid var(--bd);overflow:hidden}
+.bar .t i{display:block;height:100%}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cchips{display:flex;flex-wrap:wrap;gap:8px}
+.cchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border:2px solid var(--bd);border-radius:999px;font:800 14px/1 var(--fb);background:var(--paper)}
+.cchip .pct{color:var(--mut)}
+.missed{display:grid;gap:10px}
+.missed .m{padding:10px 12px;border-radius:12px;background:var(--wash);border-left:5px solid var(--bad)}
+.missed .m p{margin:0 0 4px;font-weight:800}
+.missed .m div{font-size:14px}
+.missed .y{color:var(--bad)}.missed .c{color:var(--ok)}
+.res-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.loading{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:var(--sea)}
+.loading .panel{padding:24px 28px;text-align:center;width:min(380px,90vw)}
+.loading svg{width:64px;height:64px;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading .pbar{margin-top:14px}
+.study table{width:100%;border-collapse:collapse;font-size:14px}
+.study th,.study td{text-align:left;padding:8px 6px;border-bottom:1.5px solid var(--line);vertical-align:top}
+.study th{font:700 15px var(--fd);position:sticky;top:-22px;background:var(--paper)}
+.study .scroll{overflow-x:auto}
+@media (max-width:860px){.res-hero,.res-cols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.study thead{display:none}.study tr{display:grid;padding:8px 0;border-bottom:1.5px solid var(--line)}.study td{border:0;padding:2px 0}.study td::before{content:attr(data-l) ": ";font-weight:900}}
+</style>
+<main id="results" class="wrap" hidden>
+ <div class="res" id="resBody"></div>
+</main>
+<div class="modal" id="modal" hidden><div class="sheet panel" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="loading" id="loading"><div class="panel"><svg><use href="#i-globe"/></svg><h2 style="margin-top:8px">Unrolling the atlas…</h2><div class="pbar"><i id="loadBar" style="width:5%"></i></div><p class="muted" id="loadMsg" style="margin:8px 0 0">Loading countries</p></div></div>
