@@ -1,6 +1,6 @@
 
 /* ---------- lobby, host screen, joining ---------- */
-const MPMODES = ['classic', 'gold', 'race', 'fish', 'castle', 'empire'];
+const MPMODES = ['classic', 'gold', 'race', 'fish', 'castle', 'empire', 'pindrop', 'drawcountry', 'traceborder'];
 const siteLink = code => location.href.split('#')[0].split('?')[0] + '?join=' + code;
 const netError = e => e && e.message === 'lib' ? 'Could not load the multiplayer code. Check your connection and try again.' : e && e.message === 'blocked' ? 'Playing together is switched off in this preview. Open the Atlas Arena website to host or join games.' : 'Could not reach the game servers. Check your internet connection, or try a different network (some school networks block them).';
 async function copyText(txt, btn) {

@@ -13,7 +13,7 @@
     const go = snap => {
       if (snap && Array.isArray(snap.sel)) Object.assign(S, snap);
       initSetup();
-      setTimeout(loadRegions, 400);
+      setTimeout(() => { loadRegions(); loadBorders(); }, 400);
       const jc = new URLSearchParams(location.search).get('join');
       if (jc && /^[A-Za-z0-9]{5}$/.test(jc)) setTimeout(() => openJoin(jc.toUpperCase()), 50);
       window.claude?.hot?.snapshot?.(() => ({ sel: [...SEL], cats: S.cats, mode: S.mode, opts: S.opts, name: S.name, color: S.color }));

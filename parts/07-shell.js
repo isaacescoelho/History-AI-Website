@@ -93,16 +93,18 @@ function ask(q) {
     else if (q.vis && q.vis.html) vis.innerHTML = q.vis.html;
     else vis.innerHTML = '';
     const typed = diff().typed && q.typ && !q.flagOpts && !q.letterOpts;
-    box.className = 'answers' + (typed ? ' typed' : '');
-    if (typed) box.innerHTML = `<form class="typein" autocomplete="off"><input id="typeIn" type="text" spellcheck="false" autocapitalize="words" placeholder="Type your answer" aria-label="Your answer"><button class="btn primary" type="submit">Answer</button><p class="muted">Expert: type it in. Small typos are fine.</p></form>`;
+    box.className = 'answers' + (typed ? ' typed' : '') + (q.spatial ? ' spatial' : '');
+    if (q.spatial) box.innerHTML = '';
+    else if (typed) box.innerHTML = `<form class="typein" autocomplete="off"><input id="typeIn" type="text" spellcheck="false" autocapitalize="words" placeholder="Type your answer" aria-label="Your answer"><button class="btn primary" type="submit">Answer</button><p class="muted">Expert: type it in. Small typos are fine.</p></form>`;
     else box.innerHTML = q.opts.map((o, i) => `<button type="button" class="ans" data-i="${i}" style="--i:${i}"><span class="k">${i + 1}</span>${q.flagOpts ? `<img class="optflag" src="${flagSrc(o.img)}" alt="Flag option ${i + 1}"><span class="lbl" hidden>${esc(o.t)}</span>` : `<span class="lbl">${esc(o.t)}</span>`}</button>`).join('');
     const t0 = G.clock; let done = false;
     const cleanup = () => { box.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); G.qDeadline = 0; G.abortAsk = G.timeoutAsk = null; $('#qtimer').hidden = true; box.classList.add('locked'); const ti = $('#typeIn'); if (ti) ti.disabled = true; };
-    const fin = (i, timeout = false, typedText) => { if (done) return; done = true; cleanup(); resolve({ ok: i >= 0 && !!q.opts[i].ok, i, ms: G.clock - t0, timeout, typed: typedText }); };
+    const fin = (i, timeout = false, typedText, extra) => { if (done) return; done = true; cleanup(); resolve(Object.assign({ ok: i >= 0 && !!q.opts[i].ok, i, ms: G.clock - t0, timeout, typed: typedText }, extra)); };
     const blocked = () => G.paused || isFrozen() || !$('#modal').hidden;
     const onClick = e => { const b = e.target.closest('.ans'); if (b && !blocked()) fin(+b.dataset.i); };
-    const onKey = e => { if (e.target.matches('input,textarea') || e.repeat) return; const n = +e.key; if (n >= 1 && n <= q.opts.length && !blocked() && !typed) { e.preventDefault(); fin(n - 1); } };
-    box.addEventListener('click', onClick); document.addEventListener('keydown', onKey);
+    const onKey = e => { if (e.target.matches('input,textarea') || e.repeat) return; const n = +e.key; if (n >= 1 && n <= q.opts.length && !blocked() && !typed && !q.spatial) { e.preventDefault(); fin(n - 1); } };
+    if (!q.spatial) { box.addEventListener('click', onClick); document.addEventListener('keydown', onKey); }
+    if (q.spatial) q.spatial(box, fin, blocked);
     if (typed) {
       const form = $('.typein', box), inp = $('#typeIn');
       form.onsubmit = e => {
@@ -153,9 +155,10 @@ function feedback(q, res, { wait = false, good = 650, bad = 2300, extra = '' } =
     const ansLabel = q.letterOpts ? `${q.ans}, ${D.by[q.cc].n}` : q.ans;
     const note = q.note ? ' ' + esc(q.note) : '';
     const vis = learnVis(q);
+    const said = res.typed ? (q.spatial ? `${esc(res.typed)} ` : `You typed “${esc(res.typed)}”. `) : '';
     $('#fb').innerHTML = res.ok
-      ? `<div class="box good"><p><b>Correct!</b>${note}${extra}</p>${vis}${wait ? '<button class="btn small" type="button" id="contBtn">Next</button>' : ''}</div>`
-      : `<div class="box bad"><p><b>${res.timeout ? 'Time’s up!' : 'Not quite.'}</b> ${res.typed ? `You typed “${esc(res.typed)}”. ` : ''}The answer is <b>${esc(ansLabel)}</b>.${note}${extra}</p>${vis}<button class="btn small" type="button" id="contBtn">Continue</button></div>`;
+      ? `<div class="box good"><p><b>Correct!</b> ${q.spatial ? said : ''}${note}${extra}</p>${vis}${wait ? '<button class="btn small" type="button" id="contBtn">Next</button>' : ''}</div>`
+      : `<div class="box bad"><p><b>${res.timeout ? 'Time’s up!' : 'Not quite.'}</b> ${said}The answer is <b>${esc(ansLabel)}</b>.${note}${extra}</p>${vis}<button class="btn small" type="button" id="contBtn">Continue</button></div>`;
     let fired = false, t = 0;
     const go = () => { if (fired) return; fired = true; clearTimeout(t); document.removeEventListener('keydown', kh); resolve(); };
     const kh = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.matches('input,button')) { e.preventDefault(); go(); } };

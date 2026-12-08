@@ -22,5 +22,6 @@ cat \
   13-fx.js \
   14-visuals.js \
   15-landmarks.js \
+  16-mapgames.js \
   12-boot.js \
   > ../site/index.html

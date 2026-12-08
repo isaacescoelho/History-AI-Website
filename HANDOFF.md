@@ -28,6 +28,7 @@
   - The small learning map under each answer: `learnVis`.
   - The new question types: `makeQ2`, `moreItems`.
 - `15-landmarks.js`: 44 landmark drawings with their country, city and coordinates.
+- `16-mapgames.js`: Pin Drop, Draw the Country and Trace the Border. A `q.spatial(box, fin, blocked)` hook on a question lets a mode render its own interactive map/canvas in place of answer tiles; see `ask()` in `07-shell.js`.
 - `06-setup.js`: the setup screen.
 - `07-shell.js`: the game loop (`startGame`, `ask`, `feedback`, `finish`).
 - `08-results-modes1.js` and `09-modes2.js`: the game modes.
@@ -53,37 +54,29 @@
   - After each answer, a small map lights up the place.
 - New drawn icons for every question type.
 
-## Tested so far
-- A solo play-through of all seven older modes after the style, sound and difficulty changes, with no errors.
-- Screenshots of every style.
-
-## Known issue to fix first
-- In the last test run, `regions.json` never finished loading (`D.R` stayed empty after 20 seconds), so the question audit could not start.
-- Start with `loadRegions()` in `parts/14-visuals.js`: it catches errors silently, so log the error there to see what fails.
-- Until it loads, "Which region is highlighted?" questions are skipped, and maps fall back to the world-map zoom.
-
-## Not tested yet
-- The new question types in a real game.
-- Play with friends after these changes.
-- Phone layouts with the new controls.
+## Done this round
+- Fixed the known issue: `regions.json` loading was fine all along. `test/*.py` hardcoded `/usr/bin/google-chrome` (a Linux path), so on this Mac every Playwright launch failed outright, which looked like a hang. Scripts now use Playwright's bundled Chromium.
+- Question audit (`test/audit.py`) ran clean after that fix, and found two real bugs, now fixed in `parts/14-visuals.js`:
+  - `regHl` ("which region is highlighted") was offered for countries where the curated region list didn't actually have matching map shapes (Fiji: 0 matched shapes, Ghana: 3 shapes but 4+ curated regions). `moreItems` now checks the real geo-matched count via `geoRegCount(c)` instead of `c.regL.length`.
+  - `nbrBoth` ("borders both X and Y") required the two neighbours to share *only* `c` as a common border, which is never true for countries in dense clusters (Armenia, Bangladesh) where their neighbours also border each other through a third country. Now any extra shared neighbour is just excluded from the answer choices instead of disqualifying the pair.
+- Fixed the local multiplayer broker (`mp/broker.js`): it depended on the abandoned `websocket-stream` package, which silently dropped all MQTT traffic under a modern `ws` version, and used `new Aedes()` instead of the async `Aedes.createBroker()`, which never finishes initializing in the current major version. Rewrote it with `ws`'s own `createWebSocketStream`. `test/mp.py`, `mp2.py` (resilience), `mp3.py` and `big.py` (8 players) all pass clean now.
+- Built the three map games (`parts/16-mapgames.js`):
+  - **Pin Drop**: click the world map (built from `proj`/`unproj`/`kmBetween`); distance in km maps to a tier (Bullseye/Great/Good/Close/Way off) which sets both `ok` (for streaks) and a continuous `mag` score multiplier.
+  - **Draw the Country**: freehand canvas drawing; the user's stroke is normalized (recentred and rescaled, not stretched) to the real country's bounding box, then both shapes are rasterized and compared by IoU. Shows a green/red overlay of the real shape vs. the user's attempt afterward.
+  - **Trace the Border**: draws on an SVG map with the two countries recoloured identically (so the border isn't visually obvious); scored by average point-to-polyline distance in km against `borders.json`, converted through `unproj`. Needs `borders.json` loaded (`loadBorders()`, preloaded in the background alongside `loadRegions()`); the `before()` mode hook blocks `runLoop` until it's ready.
+  - All three use a new `q.spatial(box, fin, blocked)` hook on the question object: when set, `ask()` in `07-shell.js` renders that instead of answer tiles, and the mount function calls `fin(okIndex, timeout, label, extra)` when the player commits an answer — `extra` merges into the resolved result (used for `res.mag`, `res.km`, etc).
+  - All three are registered in `MPMODES`/`MPFIELD` and work with friends (verified with `test/mapgames_mp.py`): since scoring is per-player and symmetric, no extra multiplayer plumbing was needed beyond that registration.
+  - They set `noPractice: true` since "Practise my mistakes" replays missed items through Classic's tile-based `makeQ`, which doesn't understand spatial items.
+- Tested: `test/audit.py`, `test/play.py` (all seven older modes), `test/themes.py` (all six styles under reduced motion), phone-width layouts, and the full multiplayer suite — all clean, no console errors.
 
 ## Still to build
-1. Map games:
-   - Pin Drop: drop a pin as close as you can to a place, scored by distance (use `proj`, `unproj` and `kmBetween`).
-   - Draw the Country: sketch the outline, scored by how much it overlaps the real shape (country paths are in `map.json`).
-   - Trace the Border: draw the line between two neighbours, scored against `borders.json`.
-2. Gimkit-style games:
+1. Gimkit-style games:
    - Cash & Upgrades
    - The Floor is Lava
    - Humans vs Zombies
    - Boss Battle
    - a platformer
    - a fuller Tower Defense, which could replace Castle Defense
-3. Play-with-friends support for the new modes.
-4. Polish and testing:
-   - the question audit: `test/audit.py`
-   - play-throughs of every mode: `test/play.py`
-   - play with friends: `test/mp.py`, `mp2.py`, `mp3.py` and `big.py`
-   - every style: `test/themes.py`
-   - phone sizes
-5. Publishing: put `site/` in a GitHub repo and turn on GitHub Pages. Play with friends works there. It does not work in the claude.ai preview, which blocks the connections it needs.
+2. Play-with-friends support for the new Gimkit-style modes, where it makes sense.
+3. Polish pass across everything (new and old): consistent look in all six styles, animation that respects Reduced motion, sound at key moments, phone layouts, no console errors.
+4. Publishing: put `site/` in a GitHub repo and turn on GitHub Pages. Play with friends works there. It does not work in the claude.ai preview, which blocks the connections it needs.

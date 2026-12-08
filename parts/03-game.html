@@ -32,6 +32,17 @@
 .qm text{font:900 15px var(--fb);paint-order:stroke;stroke:var(--paper);stroke-width:4px;fill:var(--ink)}
 .qtext{font-size:clamp(21px,2.5vw,28px);margin:2px 0 16px}
 .answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.answers.spatial{display:block}
+.spatmap{position:relative;width:100%;border:3px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--water);touch-action:none;cursor:crosshair;aspect-ratio:16/10}
+.spatmap svg,.spatmap canvas{position:absolute;inset:0;width:100%;height:100%}
+.spatmap .hint{position:absolute;left:10px;bottom:10px;padding:5px 10px;border-radius:999px;background:var(--paper);border:2px solid var(--bd);font:700 13px/1 var(--fb);pointer-events:none}
+.spatmap .guess{fill:#ff5a5f;stroke:#172033;stroke-width:1.5px}
+.spatmap .answer{fill:#3fae5f;stroke:#172033;stroke-width:1.5px}
+.spatmap .linkline{stroke:#172033;stroke-width:1.5px;stroke-dasharray:4 4}
+.spatmap .userline{fill:none;stroke:#ff5a5f;stroke-width:3px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.spatmap .answer-line{fill:none;stroke:#3fae5f;stroke-width:3px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.qm path.bothc{fill:#ffc94a}
+.spat-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
 .ans{position:relative;display:flex;align-items:center;gap:12px;min-height:66px;padding:12px 14px;border:3px solid var(--bd);border-radius:16px;box-shadow:0 5px 0 var(--bd);text-align:left;font:800 18px/1.2 var(--fb);color:var(--ansfg);cursor:pointer;transition:transform .08s,box-shadow .08s,opacity .2s}
 .ans:nth-child(1){background:var(--a)}.ans:nth-child(2){background:var(--b)}.ans:nth-child(3){background:var(--c)}.ans:nth-child(4){background:var(--d)}
 .ans:hover{filter:brightness(1.05)}

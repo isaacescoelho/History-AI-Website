@@ -29,7 +29,7 @@ function renderResults(r) {
    <div class="res-box panel"><h3>Countries to practise</h3><div class="cchips">${weak.map(chip).join('') || '<span class="muted">None. Every country answered perfectly.</span>'}</div>${strong.length ? `<h3 style="margin-top:16px">Nailed it</h3><div class="cchips">${strong.map(chip).join('')}</div>` : ''}</div>
   </section>
   ${s.missed.length ? `<section class="res-box panel"><h3>Questions you missed (${s.missed.length})</h3><div class="missed">${s.missed.slice(0, 15).map(m => `<div class="m"><p>${esc(m.text)}</p><div><span class="y">You said: ${esc(m.your)}</span> · <span class="c">Answer: ${esc(m.right)}</span>${m.note ? `<br><span class="muted">${esc(m.note)}</span>` : ''}</div></div>`).join('')}</div></section>` : ''}
-  <div class="res-actions">${G.mp ? mpActions() : `<button class="btn primary" type="button" id="again">Play again</button>${s.missed.length ? '<button class="btn go" type="button" id="practice">Practise my mistakes</button>' : ''}<button class="btn" type="button" id="toSetup">Change setup</button>`}</div>`;
+  <div class="res-actions">${G.mp ? mpActions() : `<button class="btn primary" type="button" id="again">Play again</button>${s.missed.length && !G.m.noPractice ? '<button class="btn go" type="button" id="practice">Practise my mistakes</button>' : ''}<button class="btn" type="button" id="toSetup">Change setup</button>`}</div>`;
   if ($('#results').hidden) show('results');
   if (G.mp) { renderMpLive(); bindMpActions(); return; }
   const last = { key: G.key, practice: G.practice, items: G.practice ? G.deck.cats.flatMap(k => G.deck.by[k]) : null };
