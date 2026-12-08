@@ -112,7 +112,7 @@ function renderSummary() {
   $('#summary').innerHTML = n && cats.length ? `<b>${n} ${n === 1 ? 'country' : 'countries'}</b> · ${esc(cats.join(', '))} · <b>${esc(m.name)}</b>` : `<b>${n ? 'Pick at least one question type' : 'Pick at least one country'}</b>`;
   $('#playBtn').disabled = !n || !cats.length || !items;
   $('#hostBtn').disabled = $('#playBtn').disabled;
-  $('#hostBtn').title = MPMODES.includes(S.mode) ? '' : 'Showdown is solo only';
+  $('#hostBtn').title = MPMODES.includes(S.mode) ? '' : `${MODES[S.mode].name} is solo only`;
   if (ROOM && ROOM.phase === 'lobby') { ROOM.lastLobby = 0; renderRoomBar(); }
 }
 function renderModes() {

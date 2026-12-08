@@ -23,5 +23,6 @@ cat \
   14-visuals.js \
   15-landmarks.js \
   16-mapgames.js \
+  17-gimkit.js \
   12-boot.js \
   > ../site/index.html

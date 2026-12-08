@@ -68,15 +68,17 @@
   - All three are registered in `MPMODES`/`MPFIELD` and work with friends (verified with `test/mapgames_mp.py`): since scoring is per-player and symmetric, no extra multiplayer plumbing was needed beyond that registration.
   - They set `noPractice: true` since "Practise my mistakes" replays missed items through Classic's tile-based `makeQ`, which doesn't understand spatial items.
 - Tested: `test/audit.py`, `test/play.py` (all seven older modes), `test/themes.py` (all six styles under reduced motion), phone-width layouts, and the full multiplayer suite — all clean, no console errors.
+- Built five Gimkit-style modes (`parts/17-gimkit.js`), all using the regular tile-based quiz (so "Practise my mistakes" still works, unlike the map games):
+  - **Cash & Upgrades**: right answers earn cash; a persistent shop (`UPG`) sells repeatable upgrades (flat bonus, % multiplier, streak bonus, double-or-nothing luck) that compound for the rest of the round. No passive income over time — unlike Empire Builder, cash only comes from answering.
+  - **The Floor is Lava**: a shared lava level rises continuously (`G.lava`, starts at a negative offset so there's a grace period before it becomes a threat); right answers raise your own height. Height and "caught" are the same numeric channel (caught = `-1`) so it syncs correctly over multiplayer with no extra state needed; `p.peak` tracks your best height separately since the live field goes negative when caught.
+  - **Humans vs Zombies**: wrong answer while human = infected; right answer while zombie = infect a random remaining human. Solo-only (not in `MPMODES`) — infecting a specific *other player* has no multiplayer analogue in the current architecture, which only supports each client reporting its own score upward, not commanding another client's state (unlike the race power-up hits, which do have a target-specific event channel but would need real plumbing to reuse here).
+  - **Boss Battle**: one shared boss HP bar, damaged by every player's (and bot's) correct answers, with phases at 50%/20% HP. The win check lives in a `tick()` hook rather than inside the damage function itself, so it can't fire mid-`feedback()` from an `after()` call.
+  - **Platformer**: right answers leap you forward along a single track with obstacle markers; three wrong answers (lives, reusing the `i-heart` icon from Castle Defense) and you fall. A reskin of Racing's forward-progress mechanic, differentiated by the lives/elimination angle instead of lanes and power-ups.
+  - Four of the five are in `MPMODES`/`MPFIELD` (not Zombies, see above) and were checked with `test/gimkit_mp.py`.
+  - Did not build a separate "fuller Tower Defense" mode alongside Castle Defense — two near-identical tower-defense modes in the picker would be confusing, and Castle Defense already has the core mechanics (towers, waves, upgrades-via-cost-scaling). Left as a possible follow-up: enhancing Castle Defense in place (more tower types, a winding path) rather than a new mode.
+  - Tested with `test/gimkit.py` (solo vs bots, all five) and `test/gimkit_mp.py` (multiplayer, the four that support it) — clean, no console errors.
+- Note for next session: running more than one Playwright test script at a time (or one that crashes before `await br.close()`) leaks headless Chromium processes, which pile up over a long session and eventually make everything — including unrelated test runs — slow or stuck. Run tests one at a time, and if something seems to hang, check `ps aux | grep chrom` before assuming it's a real bug.
 
 ## Still to build
-1. Gimkit-style games:
-   - Cash & Upgrades
-   - The Floor is Lava
-   - Humans vs Zombies
-   - Boss Battle
-   - a platformer
-   - a fuller Tower Defense, which could replace Castle Defense
-2. Play-with-friends support for the new Gimkit-style modes, where it makes sense.
-3. Polish pass across everything (new and old): consistent look in all six styles, animation that respects Reduced motion, sound at key moments, phone layouts, no console errors.
-4. Publishing: put `site/` in a GitHub repo and turn on GitHub Pages. Play with friends works there. It does not work in the claude.ai preview, which blocks the connections it needs.
+1. Polish pass across everything (new and old): consistent look in all six styles, animation that respects Reduced motion, sound at key moments, phone layouts, no console errors. The map games and Gimkit modes haven't been checked against all six styles yet, just Atlas (default).
+2. Publishing: put `site/` in a GitHub repo and turn on GitHub Pages. Play with friends works there. It does not work in the claude.ai preview, which blocks the connections it needs.

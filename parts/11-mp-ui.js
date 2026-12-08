@@ -1,6 +1,6 @@
 
 /* ---------- lobby, host screen, joining ---------- */
-const MPMODES = ['classic', 'gold', 'race', 'fish', 'castle', 'empire', 'pindrop', 'drawcountry', 'traceborder'];
+const MPMODES = ['classic', 'gold', 'race', 'fish', 'castle', 'empire', 'pindrop', 'drawcountry', 'traceborder', 'cashup', 'lava', 'boss', 'platform'];
 const siteLink = code => location.href.split('#')[0].split('?')[0] + '?join=' + code;
 const netError = e => e && e.message === 'lib' ? 'Could not load the multiplayer code. Check your connection and try again.' : e && e.message === 'blocked' ? 'Playing together is switched off in this preview. Open the Atlas Arena website to host or join games.' : 'Could not reach the game servers. Check your internet connection, or try a different network (some school networks block them).';
 async function copyText(txt, btn) {
@@ -19,7 +19,7 @@ function askName() {
   });
 }
 async function hostGame() {
-  if (!MPMODES.includes(S.mode)) { toast('Showdown is solo only. Pick another game mode to play with friends.', 'badt'); return; }
+  if (!MPMODES.includes(S.mode)) { toast(`${MODES[S.mode].name} is solo only. Pick another game mode to play with friends.`, 'badt'); return; }
   if (ROOM) { show('lobby'); renderLobby(); return; }
   if (CLIENT) { toast('You are already in someone else’s game.'); return; }
   if ((!S.name || S.name === 'You') && !(await askName())) return;
@@ -85,7 +85,7 @@ function renderLobby() {
   if (code !== lobbyCode) { lobbyCode = code; lobbySeen = new Set(); }
   const cats = sum && Array.isArray(sum.cats) ? sum.cats.filter(k => CATS[k]).map(k => CATS[k].name).join(', ') : '';
   const solo = host && !MPMODES.includes(S.mode);
-  const game = m ? `<div class="lob-game"><svg><use href="#${m.icon}"/></svg><div><b>${esc(m.name)}</b><span>${esc(cats)} · ${esc(String(+sum.n || 0))} countries${sum.len ? ' · ' + esc(sum.len) : ''}</span></div>${host ? '<button class="btn small" type="button" id="lobEdit">Change game</button>' : ''}</div>${solo ? '<p class="jmsg" style="margin-top:8px">Showdown is solo only. Change the game to start.</p>' : ''}` : '<p class="muted">Waiting for the host’s game details…</p>';
+  const game = m ? `<div class="lob-game"><svg><use href="#${m.icon}"/></svg><div><b>${esc(m.name)}</b><span>${esc(cats)} · ${esc(String(+sum.n || 0))} countries${sum.len ? ' · ' + esc(sum.len) : ''}</span></div>${host ? '<button class="btn small" type="button" id="lobEdit">Change game</button>' : ''}</div>${solo ? `<p class="jmsg" style="margin-top:8px">${esc(m.name)} is solo only. Change the game to start.</p>` : ''}` : '<p class="muted">Waiting for the host’s game details…</p>';
   const wait = lob.phase === 'over' ? 'A round just finished. You’ll play in the next one.' : lob.phase === 'game' ? 'A round is under way. You’ll join in a moment…' : `Waiting for <b>${esc(cleanName(sum && sum.host) || 'the host')}</b> to start the game. Keep this page open.`;
   const html = `
    <section class="lob-hero panel">
@@ -104,7 +104,7 @@ function renderLobby() {
     $('#lobPlay').onchange = e => { ROOM.hostPlays = e.target.checked; ROOM.lobbyChanged(); };
     $('#lobClose').onclick = () => { ROOM.close(); show('setup'); };
     $('#lobStart').onclick = () => {
-      if (!MPMODES.includes(S.mode)) { toast('Showdown is solo only. Change the game first.', 'badt'); return; }
+      if (!MPMODES.includes(S.mode)) { toast(`${MODES[S.mode].name} is solo only. Change the game first.`, 'badt'); return; }
       if (!itemsFor([...SEL], S.cats).length) { toast('Pick countries and question types first.', 'badt'); return; }
       ROOM.start();
     };

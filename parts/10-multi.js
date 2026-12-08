@@ -8,7 +8,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const okPid = x => typeof x === 'string' && /^[hp][a-z0-9]{1,12}$/.test(x);
 const cleanName = x => String(x ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16);
 const cleanList = l => (Array.isArray(l) ? l : []).filter(e => e && okPid(e.pid)).slice(0, 60).map(e => ({ pid: e.pid, name: cleanName(e.name) || 'Player', color: safeColor(e.color), v: +e.v || 0, s: String(e.s ?? '').slice(0, 40), done: +e.done || 0, left: !!e.left }));
-const MPFIELD = { classic: 'score', gold: 'gold', race: 'pos', fish: 'lb', castle: 'score', empire: 'earned', pindrop: 'score', drawcountry: 'score', traceborder: 'score' };
+const MPFIELD = { classic: 'score', gold: 'gold', race: 'pos', fish: 'lb', castle: 'score', empire: 'earned', pindrop: 'score', drawcountry: 'score', traceborder: 'score', cashup: 'earned', lava: 'height', boss: 'dmg', platform: 'dist' };
 let ROOM = null, CLIENT = null;
 function loadMqtt() {
   if (window.mqtt) return Promise.resolve();
