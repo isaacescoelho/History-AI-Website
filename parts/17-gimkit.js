@@ -193,35 +193,62 @@ MODES.boss = {
 MODES.platform = {
   name: 'Platformer', icon: 'i-platform', layout: 'top',
   blurb: 'Right answers leap you forward. Wrong answers cost a life — three strikes and you’re out.',
-  opts: [{ key: 'goal', label: 'Race to', choices: [[800, 'Short'], [1400, 'Normal'], [2200, 'Long']], def: 1400 }, optBots, optLevel],
+  opts: [{ key: 'goal', label: 'Race to', choices: [[800, 'Short'], [1400, 'Normal'], [2200, 'Long']], def: 1400 }, optMinutes, optBots, optLevel],
   init(G) {
-    G.goal = +G.o.goal; G.lives = 3;
+    G.goal = +G.o.goal; G.end = +G.o.minutes * 60000;
+    G.energy = 60; G.held = new Set(); G.py = 50;
     G.players.push(...(G.mp ? mpRemotes(G.mp.roster, G.mp.pid) : makeBots(+G.o.bots, G.o.level)));
     G.players.forEach(p => Object.assign(p, { dist: 0, done: 0 }));
-    $('#stage').innerHTML = `<div class="hearts" id="pfHearts"></div>
-     <div class="platrack" id="pfTrack"><div class="pfgoal"></div>${[18, 34, 50, 66, 82].map(p => `<div class="pfobs" style="left:${p}%"></div>`).join('')}<div class="pfchar" id="pfChar"><svg viewBox="0 0 48 48"><use href="#i-platform"/></svg></div></div>
+    $('#stage').innerHTML = `<div class="pbar" style="height:18px"><i id="pfEnergy" style="width:60%;background:var(--sun)"></i></div>
+     <p class="muted" style="margin:4px 0 10px">Energy — hold the arrow keys to move. Right answers refill it; wrong answers drain it.</p>
+     <div class="platrack" id="pfTrack"><div class="pfgoal"></div>${[15, 35, 55, 75].map((p, i) => `<div class="pfobs" style="left:${p}%;top:${20 + (i % 2) * 50}%"></div>`).join('')}<div class="pfchar" id="pfChar"><svg viewBox="0 0 48 48"><use href="#i-platform"/></svg></div></div>
      <h3 class="st" style="margin-top:14px">Leaderboard</h3><div id="pfLb"></div>`;
+    const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+    this.onKey = e => { if (keys.includes(e.key)) { e.preventDefault(); G.held.add(e.key); } };
+    this.onKeyUp = e => { if (keys.includes(e.key)) G.held.delete(e.key); };
+    this.onBlur = () => G.held.clear();
+    document.addEventListener('keydown', this.onKey);
+    document.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('blur', this.onBlur);
     this.draw();
   },
-  mpv: G => ({ v: G.me.dist, s: fmt(G.me.dist) + ' m', done: !!G.me.done }),
+  stop() {
+    document.removeEventListener('keydown', this.onKey);
+    document.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('blur', this.onBlur);
+  },
+  mpv: G => ({ v: Math.round(G.me.dist), s: fmt(G.me.dist) + ' m', done: !!G.me.done }),
   draw() {
-    $('#pfHearts').innerHTML = [1, 2, 3].map(i => `<svg class="${i > G.lives ? 'lost' : ''}"><use href="#i-heart"/></svg>`).join('');
-    $('#pfChar').style.left = clamp(94 * G.me.dist / G.goal, 0, 94) + '%';
+    $('#pfEnergy').style.width = clamp(G.energy, 0, 100) + '%';
+    $('#pfEnergy').style.background = G.energy < 25 ? 'var(--bad)' : 'var(--sun)';
+    const el = $('#pfChar'); if (el) { el.style.left = clamp(94 * G.me.dist / G.goal, 0, 94) + '%'; el.style.top = clamp(G.py, 6, 82) + '%'; }
     $('#pfLb').innerHTML = leaderboard(p => p.dist, v => fmt(v) + ' m');
     $('#hudStat').textContent = ord(rankOf(p => p.dist)) + ' place';
+  },
+  tick(dt) {
+    if (G.me.done) return;
+    let moved = false;
+    if (G.energy > 0) {
+      if (G.held.has('ArrowRight')) { G.me.dist = clamp(G.me.dist + .35 * dt, 0, G.goal); moved = true; }
+      if (G.held.has('ArrowLeft')) { G.me.dist = clamp(G.me.dist - .35 * dt, 0, G.goal); moved = true; }
+      if (G.held.has('ArrowUp')) { G.py = clamp(G.py - .15 * dt, 6, 82); moved = true; }
+      if (G.held.has('ArrowDown')) { G.py = clamp(G.py + .15 * dt, 6, 82); moved = true; }
+    }
+    if (moved) G.energy = Math.max(0, G.energy - dt * .025);
+    this.draw();
+    if (G.me.dist >= G.goal && !G.me.done) { G.me.done = 1; finish('win'); }
   },
   botAct(b, ok) { if (b.done) return; if (ok) b.dist += 70 + rnd(40); if (b.dist >= G.goal) b.done = 1; },
   async after(q, res) {
     let extra = '';
-    if (res.ok) { const gain = 70 + rnd(30) + 8 * Math.min(G.stats.streak, 6); G.me.dist += gain; extra = ` <b>+${gain}m</b>`; }
-    else { G.lives--; extra = ' <b>Ouch!</b>'; FX.shake($('#pfTrack')); }
+    if (res.ok) { G.energy = Math.min(100, G.energy + 28 + 4 * Math.min(G.stats.streak, 6)); extra = ' <b>+energy</b>'; }
+    else { G.energy = Math.max(0, G.energy - 12); extra = ' <b>−energy</b>'; FX.shake($('#pfTrack')); }
     this.draw();
     await feedback(q, res, { good: 450, bad: 1400, extra });
-    if (G.lives <= 0) finish('fell');
-    else if (G.me.dist >= G.goal) { G.me.done = 1; finish('win'); }
+    if (G.me.dist >= G.goal && !G.me.done) { G.me.done = 1; finish('win'); }
   },
   result(G) {
     const rank = [...G.players].sort((a, b) => b.dist - a.dist), place = rank.indexOf(G.me) + 1;
-    return { title: G.reason === 'win' ? (place === 1 ? 'You crossed the finish line first!' : 'You made it to the finish!') : 'You ran out of lives…', sub: `You reached ${fmt(Math.min(G.me.dist, G.goal))}m of ${fmt(G.goal)}m.`, rank, score: fmt(Math.min(G.me.dist, G.goal)), scoreLabel: 'metres', best: { t: fmt(G.me.dist) + 'm', v: G.me.dist }, hof: { v: G.me.dist, t: fmt(G.me.dist) + 'm' } };
+    return { title: G.reason === 'win' ? (place === 1 ? 'You crossed the finish line first!' : 'You made it to the finish!') : `You reached ${ord(place)} place`, sub: `You reached ${fmt(Math.min(G.me.dist, G.goal))}m of ${fmt(G.goal)}m.`, rank, score: fmt(Math.min(G.me.dist, G.goal)), scoreLabel: 'metres', best: { t: fmt(G.me.dist) + 'm', v: G.me.dist }, hof: { v: G.me.dist, t: fmt(G.me.dist) + 'm' } };
   }
 };

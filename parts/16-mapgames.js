@@ -254,8 +254,11 @@ function mkBorderQ(pairKey) {
       const [vx, vy, vw, vh] = viewFor([cc1, cc2], .6, 120, 16 / 10);
       const svg = makeMapSvg('qm');
       svg.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
-      if (svg._paths[cc1]) svg._paths[cc1].classList.add('bothc');
-      if (svg._paths[cc2]) svg._paths[cc2].classList.add('bothc');
+      const fid = 'bblur' + rnd(1e6);
+      const filt = svgEl('filter', { id: fid, x: '-60%', y: '-60%', width: '220%', height: '220%' });
+      filt.append(svgEl('feGaussianBlur', { stdDeviation: (vw * 0.02).toFixed(1) }));
+      const defs = svgEl('defs', {}); defs.append(filt); svg.append(defs);
+      for (const cc of [cc1, cc2]) if (svg._paths[cc]) { svg._paths[cc].classList.add('bothc'); svg._paths[cc].style.filter = `url(#${fid})`; }
       const draft = svgEl('polyline', { class: 'userline', fill: 'none', points: '' }); svg.append(draft);
       const wrap = document.createElement('div'); wrap.className = 'spatmap';
       const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = 'Drag along the border, then press Done';
@@ -277,6 +280,7 @@ function mkBorderQ(pairKey) {
         const tier = BORDERTIERS.find(x => avgKm <= x.max);
         hint.textContent = `${tier.k} — about ${fmt(avgKm)} km off`;
         actions.remove();
+        for (const cc of [cc1, cc2]) if (svg._paths[cc]) svg._paths[cc].style.filter = '';
         for (const seg of line) svg.append(svgEl('polyline', { class: 'answer-line', fill: 'none', points: seg.map(p => p.join(',')).join(' ') }));
         fin(tier.ok ? 0 : -1, false, `about ${fmt(avgKm)} km off the real border — ${tier.k.toLowerCase()}.`, { avgKm, mag: tier.mag });
       });
